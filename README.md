@@ -2,17 +2,62 @@
 
 Linux setup: Hyprland with a Quickshell bar, WezTerm, zsh with oh-my-posh, Neovim. Everything is themed Nord.
 
-## Install
+## Install on NixOS
 
-Each top-level folder is a [GNU Stow](https://www.gnu.org/software/stow/) package that mirrors `$HOME`:
+`flake.nix` builds the whole machine: the Hyprland session, every tool these
+configs call, and the links into `$HOME`. One command on a fresh install:
 
 ```sh
 git clone git@github.com:maktowon/dotfiles.git ~/dotfiles
+sudo nixos-rebuild switch --flake ~/dotfiles#pc-nixos
+```
+
+The repo has to sit at `~/dotfiles` — the links point at the working tree, not
+at the nix store, so editing a config takes effect right away just like `stow`.
+You only rebuild when the *set* of files changes, and because flakes only see
+tracked paths, `git add` a new config before rebuilding.
+
+Coming from the stow setup, unlink first or the first switch will move the old
+files aside as `*.pre-hm`:
+
+```sh
+cd ~/dotfiles && stow -D */
+```
+
+### Layout
+
+```
+flake.nix                     inputs, and one entry per machine
+nix/hosts/pc-nixos/           this box: hardware-configuration.nix + bootloader
+nix/modules/nixos/base.nix    nix, locale, network, the user account
+nix/modules/nixos/desktop.nix Hyprland, Pipewire, portals, Thunar, fonts, tty1 autologin
+nix/modules/home/dotfiles.nix links every package below into $HOME
+nix/modules/home/packages.nix every tool the configs call, grouped by package
+```
+
+`dotfiles.nix` discovers packages by reading the repo, so a new top-level
+folder is picked up with no list to edit.
+
+### Another machine
+
+Copy its generated `hardware-configuration.nix` into `nix/hosts/<name>/`, give
+it a `default.nix` like the one in `nix/hosts/pc-nixos/`, and add a line to `hosts`
+in `flake.nix`. The system and home modules are shared across all of them.
+
+## Install anywhere else
+
+Each top-level folder is also a plain [GNU Stow](https://www.gnu.org/software/stow/)
+package mirroring `$HOME`, so the configs work without Nix — you just install
+the tools yourself:
+
+```sh
 cd ~/dotfiles
 stow hyprland gtk quickshell wezterm zsh omp nvim git   # or any subset
 ```
 
-`getty` is the exception. It's a system file, not a home one, so it has its own installer (see below).
+`getty` is the exception: it's a system file, not a home one, so it has its own
+installer. On NixOS it is unused — `nix/modules/nixos/desktop.nix` sets the same
+tty1 autologin natively.
 
 ## Packages
 
@@ -28,5 +73,6 @@ stow hyprland gtk quickshell wezterm zsh omp nvim git   # or any subset
 | `nvim` | Neovim |
 | `git` | Git config: SSH for pushes, `gh:` / `me:` URL shortcuts |
 | `lazygit`, `yazi`, `bat` | Configs for those tools |
-| `getty` | tty1 autologin |
+| `getty` | tty1 autologin, for non-NixOS systems |
+| `nix` | The flake's modules. Not a stow package |
 
