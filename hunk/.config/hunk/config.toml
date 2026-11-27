@@ -1,0 +1,10 @@
+# hunk — terminal diff viewer (https://hunk.dev/docs)
+theme = "nord"
+sidebar = true
+vcs = "git"
+menu_bar = false
+hunk_headers = false
+
+[keybindings]
+# v / y already start visual selection and yank; escape cancels it like vim
+"hunk.review.clearSelection" = "escape"

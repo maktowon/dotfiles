@@ -143,47 +143,50 @@ wezterm.on('user-var-changed', function(window, pane, name, value)
   end
 end)
 
-config.leader = { key = 'a', mods = 'CTRL', timeout_milliseconds = 3000 }
+-- pane/split bindings and the ctrl+a leader: off, herdr handles panes now (ctrl+a, ctrl+hjkl)
+-- (the remaining LEADER bindings below are inactive while the leader is off)
+-- config.leader = { key = 'a', mods = 'CTRL', timeout_milliseconds = 3000 }
 
 config.keys = {
-  -- send a literal Ctrl+a (leader, Ctrl+a)
-  { key = 'a', mods = 'LEADER|CTRL', action = act.SendKey { key = 'a', mods = 'CTRL' } },
+  -- pane/split bindings: off, herdr handles panes now
+--   -- send a literal Ctrl+a (leader, Ctrl+a)
+--   { key = 'a', mods = 'LEADER|CTRL', action = act.SendKey { key = 'a', mods = 'CTRL' } },
 
-  -- splits, vim semantics: h = :split (stacked), v = :vsplit (side by side)
-  { key = 'h', mods = 'LEADER', action = act.SplitVertical { domain = 'CurrentPaneDomain' } },
-  { key = 'v', mods = 'LEADER', action = act.SplitHorizontal { domain = 'CurrentPaneDomain' } },
+--   -- splits, vim semantics: h = :split (stacked), v = :vsplit (side by side)
+--   { key = 'h', mods = 'LEADER', action = act.SplitVertical { domain = 'CurrentPaneDomain' } },
+--   { key = 'v', mods = 'LEADER', action = act.SplitHorizontal { domain = 'CurrentPaneDomain' } },
 
-  -- jump to a pane by its number (labels match the number shown in the bar)
-  { key = 'p', mods = 'LEADER', action = act.PaneSelect { alphabet = '123456789' } },
+--   -- jump to a pane by its number (labels match the number shown in the bar)
+--   { key = 'p', mods = 'LEADER', action = act.PaneSelect { alphabet = '123456789' } },
 
-  -- show/hide the bar
-  {
-    key = 'b',
-    mods = 'LEADER',
-    action = wezterm.action_callback(function(window, _)
-      local overrides = window:get_config_overrides() or {}
-      overrides.enable_tab_bar = overrides.enable_tab_bar == false
-      window:set_config_overrides(overrides)
-    end),
-  },
+--   -- show/hide the bar
+--   {
+--     key = 'b',
+--     mods = 'LEADER',
+--     action = wezterm.action_callback(function(window, _)
+--       local overrides = window:get_config_overrides() or {}
+--       overrides.enable_tab_bar = overrides.enable_tab_bar == false
+--       window:set_config_overrides(overrides)
+--     end),
+--   },
 
-  -- maximize/restore current pane
-  { key = 'f', mods = 'LEADER', action = act.TogglePaneZoomState },
+--   -- maximize/restore current pane
+--   { key = 'f', mods = 'LEADER', action = act.TogglePaneZoomState },
 
-  -- close current pane (only asks if something other than the shell is running)
-  { key = 'q', mods = 'LEADER', action = act.CloseCurrentPane { confirm = true } },
+--   -- close current pane (only asks if something other than the shell is running)
+--   { key = 'q', mods = 'LEADER', action = act.CloseCurrentPane { confirm = true } },
 
-  -- pane navigation
-  { key = 'h', mods = 'CTRL', action = act.ActivatePaneDirection 'Left' },
-  { key = 'j', mods = 'CTRL', action = act.ActivatePaneDirection 'Down' },
-  { key = 'k', mods = 'CTRL', action = act.ActivatePaneDirection 'Up' },
-  { key = 'l', mods = 'CTRL', action = act.ActivatePaneDirection 'Right' },
+--   -- pane navigation
+--   { key = 'h', mods = 'CTRL', action = act.ActivatePaneDirection 'Left' },
+--   { key = 'j', mods = 'CTRL', action = act.ActivatePaneDirection 'Down' },
+--   { key = 'k', mods = 'CTRL', action = act.ActivatePaneDirection 'Up' },
+--   { key = 'l', mods = 'CTRL', action = act.ActivatePaneDirection 'Right' },
 
-  -- pane resizing
-  { key = 'H', mods = 'CTRL|SHIFT', action = act.AdjustPaneSize { 'Left', 3 } },
-  { key = 'J', mods = 'CTRL|SHIFT', action = act.AdjustPaneSize { 'Down', 3 } },
-  { key = 'K', mods = 'CTRL|SHIFT', action = act.AdjustPaneSize { 'Up', 3 } },
-  { key = 'L', mods = 'CTRL|SHIFT', action = act.AdjustPaneSize { 'Right', 3 } },
+--   -- pane resizing
+--   { key = 'H', mods = 'CTRL|SHIFT', action = act.AdjustPaneSize { 'Left', 3 } },
+--   { key = 'J', mods = 'CTRL|SHIFT', action = act.AdjustPaneSize { 'Down', 3 } },
+--   { key = 'K', mods = 'CTRL|SHIFT', action = act.AdjustPaneSize { 'Up', 3 } },
+--   { key = 'L', mods = 'CTRL|SHIFT', action = act.AdjustPaneSize { 'Right', 3 } },
 
   -- copy mode (vim keys, v to select, y to copy and exit) and quick select (labels copy matches)
   { key = '[', mods = 'LEADER', action = act.ActivateCopyMode },

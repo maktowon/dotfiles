@@ -55,6 +55,9 @@
 
     xdg-utils
 
+    # ai dev
     claude-code
+    herdr
+    hunk
   ];
 }

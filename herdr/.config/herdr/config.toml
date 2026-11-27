@@ -1,0 +1,45 @@
+onboarding = false
+
+[ui]
+# no tabs: hide the tab row and skip the name prompt
+hide_tab_bar_when_single_tab = true
+prompt_new_tab_name = false
+
+[ui.toast]
+delivery = "terminal"
+
+[theme]
+name = "nord"
+auto_switch = false
+
+[keys]
+prefix = "ctrl+a"
+
+new_worktree = "prefix+w"
+new_workspace = "prefix+n"
+split_vertical = "prefix+v"
+split_horizontal = "prefix+h"
+zoom = "prefix+f"
+close_pane = "prefix+q"
+detach = "prefix+shift+q"
+
+focus_pane_left = "ctrl+h"
+focus_pane_down = "ctrl+j"
+focus_pane_up = "ctrl+k"
+focus_pane_right = "ctrl+l"
+
+next_workspace = "ctrl+shift+s"
+next_agent = "ctrl+shift+a"
+
+# freed: prefix+w was the workspace picker
+workspace_picker = ""
+
+# tabs: all unbound
+new_tab = ""
+rename_tab = ""
+close_tab = ""
+previous_tab = ""
+next_tab = ""
+move_tab_previous = ""
+move_tab_next = ""
+switch_tab = ""
