@@ -75,7 +75,7 @@ final_space = true
     type = 'status'
     style = 'plain'
     foreground = '#A3BE8C'
-    template = '{{ if .Executed }}{{ if eq .Code 0 }}✓{{ else }}✗{{ end }}{{ end }} '
+    template = '{{ if eq .Code 0 }}✓{{ else }}✗{{ end }} '
 
     foreground_templates = [
       '{{ if gt .Code 0 }}#BF616A{{ end }}'
