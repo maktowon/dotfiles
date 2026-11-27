@@ -3,9 +3,9 @@ local act = wezterm.action
 local config = wezterm.config_builder()
 
 -- saves/restores workspace layouts to disk so they survive a reboot
--- (loaded with pcall so a failed download doesn't take the whole config down)
+-- a half-downloaded plugin returns true, not a table, so check the type
 local ok, resurrect = pcall(wezterm.plugin.require, 'https://github.com/MLFlexer/resurrect.wezterm')
-if not ok then
+if not ok or type(resurrect) ~= 'table' then
   wezterm.log_error('resurrect.wezterm failed to load: ' .. tostring(resurrect))
   resurrect = nil
 end
