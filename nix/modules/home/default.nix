@@ -2,8 +2,8 @@
 
 {
   imports = [
-    ./dotfiles.nix
     ./packages.nix
+    ./gtk.nix
   ];
 
   home.username = user;

@@ -1,13 +1,14 @@
-# Everything the dotfiles reach for. Grouped by the stow package that needs it,
-# so a config and its dependency get added or dropped together.
+# Everything the dotfiles reach for, grouped by the stow package that needs it.
 { pkgs, ... }:
 
 {
   home.packages = with pkgs; [
-    # --- terminals (kitty is the one hyprland/modules/programs.lua opens) ---
-    wezterm
+    stow # applies every config in this repo
+
+    # --- terminals ---
     kitty
     ghostty
+    wezterm
 
     # --- zsh/.zshrc ---
     oh-my-posh # prompt, config in omp/

@@ -2,15 +2,16 @@
   description = "maktowon's NixOS — system + dotfiles in one flake";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
 
-  outputs = { self, nixpkgs, home-manager, ... }:
+  outputs =
+    { nixpkgs, home-manager, ... }:
     let
       # One entry per machine. To add a laptop: copy its generated
       # hardware-configuration.nix into nix/hosts/<name>/ and add a line here.
@@ -21,12 +22,14 @@
         };
       };
 
-      mkHost = hostName: { system, user }:
+      mkHost =
+        hostName:
+        { system, user }:
         nixpkgs.lib.nixosSystem {
           inherit system;
 
           # Available to every module below as function arguments.
-          specialArgs = { inherit hostName user self; };
+          specialArgs = { inherit hostName user; };
 
           modules = [
             (./nix/hosts + "/${hostName}")
@@ -38,8 +41,8 @@
                 useGlobalPkgs = true;
                 useUserPackages = true;
                 extraSpecialArgs = { inherit hostName user; };
-                # First switch would otherwise abort on the files stow left behind.
-                backupFileExtension = "pre-hm";
+                # No backupFileExtension: stow's symlinks point into this repo,
+                # so a backup would rename a tracked config.
                 users.${user} = ./nix/modules/home;
               };
             }

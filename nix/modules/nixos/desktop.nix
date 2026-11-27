@@ -1,7 +1,4 @@
-# The Hyprland session: compositor, GPU driver, audio, portals, fonts.
-# This is the system half of what the `hyprland` and `quickshell` stow
-# packages expect to find on the machine.
-{ config, pkgs, user, ... }:
+{ pkgs, user, ... }:
 
 {
   programs.hyprland = {
@@ -11,15 +8,6 @@
   };
 
   hardware.graphics.enable = true;
-
-  services.xserver.videoDrivers = [ "nvidia" ];
-
-  hardware.nvidia = {
-    modesetting.enable = true;
-    open = true;
-    nvidiaSettings = true;
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
-  };
 
   # Wayland screenshare and file pickers for GTK apps.
   xdg.portal = {
@@ -41,9 +29,12 @@
   # hyprland/modules/programs.lua opens Thunar with ALT+E.
   programs.thunar = {
     enable = true;
-    plugins = with pkgs; [ thunar-volman thunar-archive-plugin ];
+    plugins = with pkgs; [
+      thunar-volman
+      thunar-archive-plugin
+    ];
   };
-  services.gvfs.enable = true;    # trash, mounting removable drives
+  services.gvfs.enable = true; # trash, mounting removable drives
   services.tumbler.enable = true; # thumbnails
 
   # gsettings, which autostart.lua uses to point GTK apps at the Nordic theme.
@@ -51,7 +42,7 @@
 
   programs.firefox.enable = true;
 
-  # Their own .zshrc runs compinit; don't pay for it twice.
+  # The stowed .zshrc runs compinit; don't pay for it twice.
   programs.zsh.enableGlobalCompInit = false;
 
   # Replaces getty/override.conf + getty/install.sh from the stow tree.
@@ -65,8 +56,6 @@
   };
 
   fonts.packages = with pkgs; [
-    # wezterm/kitty/ghostty ask for "JetBrains Mono Nerd Font Mono"; the bar
-    # draws Material Design glyphs out of the same family (quickshell/Icons.qml).
     nerd-fonts.jetbrains-mono
     nerd-fonts.symbols-only
     noto-fonts

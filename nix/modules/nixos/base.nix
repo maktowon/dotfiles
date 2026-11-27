@@ -2,7 +2,10 @@
 { pkgs, user, ... }:
 
 {
-  nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.experimental-features = [
+    "nix-command"
+    "flakes"
+  ];
 
   # Deduplicate the store on a timer rather than during every build.
   nix.optimise.automatic = true;
@@ -18,11 +21,16 @@
 
   users.users.${user} = {
     isNormalUser = true;
-    extraGroups = [ "wheel" "networkmanager" "video" "audio" ];
+    extraGroups = [
+      "wheel"
+      "networkmanager"
+      "video"
+      "audio"
+    ];
     shell = pkgs.zsh;
   };
 
-  # Needed for pkgs.zsh to be a valid login shell; .zshrc comes from dotfiles,
+  # Needed for pkgs.zsh to be a valid login shell; .zshrc comes from stow,
   # so this module must not generate one of its own.
   programs.zsh.enable = true;
 

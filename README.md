@@ -1,78 +1,60 @@
 # dotfiles
 
-Linux setup: Hyprland with a Quickshell bar, WezTerm, zsh with oh-my-posh, Neovim. Everything is themed Nord.
+My configs, themed Nord throughout.
 
-## Install on NixOS
-
-`flake.nix` builds the whole machine: the Hyprland session, every tool these
-configs call, and the links into `$HOME`. One command on a fresh install:
+Every top-level folder is a [GNU Stow](https://www.gnu.org/software/stow/)
+package mirroring `$HOME`, so each one is applied — or left out — on its own.
+There is only ever one copy of a config.
 
 ```sh
 git clone git@github.com:maktowon/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+stow bat ghostty git hyprland kitty lazygit nvim omp quickshell wezterm yazi zsh
+```
+
+| | |
+|---|---|
+| `zsh` | shell: aliases, history, keybinds, fzf/yazi/lazygit helpers |
+| `omp` | oh-my-posh prompt |
+| `nvim` | Neovim |
+| `kitty` `ghostty` `wezterm` | terminals, same leader and splits in each |
+| `yazi` | file manager |
+| `lazygit` | git TUI |
+| `git` | git itself |
+| `bat` | pager and syntax highlighting |
+| `hyprland` | Hyprland, split into Lua modules |
+| `quickshell` | bar, launcher and lock screen, in QML |
+| `getty` | tty1 autologin — a system file, so it has its own `install.sh`; unused on NixOS |
+| `nix` | NixOS machine config — see below |
+
+None of this installs the tools. Install them with your package manager;
+`nix/modules/home/packages.nix` lists every one and what it is for, which is
+worth a read even if you never touch Nix.
+
+## nix
+
+One more config in the pile, for the machines running NixOS. It builds the
+whole box — the Hyprland session and every tool the configs above call:
+
+```sh
 sudo nixos-rebuild switch --flake ~/dotfiles#pc-nixos
 ```
 
-The repo has to sit at `~/dotfiles` — the links point at the working tree, not
-at the nix store, so editing a config takes effect right away just like `stow`.
-You only rebuild when the *set* of files changes, and because flakes only see
-tracked paths, `git add` a new config before rebuilding.
-
-Coming from the stow setup, unlink first or the first switch will move the old
-files aside as `*.pre-hm`:
-
-```sh
-cd ~/dotfiles && stow -D */
-```
-
-### Layout
+It installs programs and nothing else — nothing here is linked into `$HOME`, so
+you still run `stow` yourself and a config change never needs a rebuild. GTK
+theming, tty1 autologin and fonts are the exceptions, and only because they
+have no dotfile to keep.
 
 ```
-flake.nix                     inputs, and one entry per machine
-nix/hosts/pc-nixos/           this box: hardware-configuration.nix + bootloader
-nix/modules/nixos/base.nix    nix, locale, network, the user account
-nix/modules/nixos/desktop.nix Hyprland, Pipewire, portals, Thunar, fonts, tty1 autologin
-nix/modules/home/dotfiles.nix links every package below into $HOME
-nix/modules/home/packages.nix every tool the configs call, grouped by package
+flake.nix                      inputs, one entry per machine
+nix/hosts/pc-nixos/            this box: hardware-configuration.nix, bootloader, GPU
+nix/modules/nixos/base.nix     nix, locale, network, the user account
+nix/modules/nixos/desktop.nix  Hyprland, Pipewire, portals, Thunar, fonts, tty1 autologin
+nix/modules/home/packages.nix  every tool the configs call, grouped by stow package
+nix/modules/home/gtk.nix       GTK theming
 ```
 
-`dotfiles.nix` discovers packages by reading the repo, so a new top-level
-folder is picked up with no list to edit.
-
-### Another machine
-
-Copy its generated `hardware-configuration.nix` into `nix/hosts/<name>/`, give
-it a `default.nix` like the one in `nix/hosts/pc-nixos/`, and add a line to `hosts`
-in `flake.nix`. The system and home modules are shared across all of them.
-
-## Install anywhere else
-
-Each top-level folder is also a plain [GNU Stow](https://www.gnu.org/software/stow/)
-package mirroring `$HOME`, so the configs work without Nix — you just install
-the tools yourself:
-
-```sh
-cd ~/dotfiles
-stow hyprland gtk quickshell wezterm zsh omp nvim git   # or any subset
-```
-
-`getty` is the exception: it's a system file, not a home one, so it has its own
-installer. On NixOS it is unused — `nix/modules/nixos/desktop.nix` sets the same
-tty1 autologin natively.
-
-## Packages
-
-| Package | What it is |
-|---|---|
-| `hyprland` | Hyprland compositor, Lua config split into `modules/` (input, keybinds, monitors, look, …) |
-| `quickshell` | Bar, launcher and lock screen |
-| `gtk` | Nord GTK theme for Thunar and other GTK apps: [Nordic](https://github.com/EliverLara/Nordic) (GPL-3.0) at `be5bda3`, GTK 3/4 files only. Selected by `hyprland` at startup |
-| `wezterm` | Main terminal: sessions, splits, centered status bar, session menu (`sessions.sh`) |
-| `kitty`, `ghostty` | Alternative terminals with the same splits and keys, where they support them |
-| `zsh` | `.zshrc` (zinit plugins, fzf) and `.zprofile` (starts Hyprland on tty1) |
-| `omp` | oh-my-posh prompt |
-| `nvim` | Neovim |
-| `git` | Git config: SSH for pushes, `gh:` / `me:` URL shortcuts |
-| `lazygit`, `yazi`, `bat` | Configs for those tools |
-| `getty` | tty1 autologin, for non-NixOS systems |
-| `nix` | The flake's modules. Not a stow package |
-
+To add a machine: copy its generated `hardware-configuration.nix` into
+`nix/hosts/<name>/`, give it a `default.nix` like `nix/hosts/pc-nixos/`, and add
+a line to `hosts` in `flake.nix`. `desktop.nix` is hardware-neutral, so only the
+host file mentions this box's Nvidia card.
