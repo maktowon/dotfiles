@@ -4,8 +4,8 @@ import qs
 import qs.widgets
 
 // A window of three existing workspace numbers around the current one, clamped
-// at the ends (on the first: 1 2 3, on the last: n-2 n-1 n). Click to jump,
-// scroll to step.
+// at the ends (on the first: 1 2 3, on the last: n-2 n-1 n). Display only;
+// scroll over them to step through workspaces.
 Row {
     id: root
 
@@ -28,10 +28,6 @@ Row {
         return ids.slice(start, start + 3);
     }
 
-    readonly property bool hovered: hoverCount > 0
-    property int hoverCount: 0
-    onShownChanged: hoverCount = 0 // delegates are rebuilt; destroyed ones never report leaving
-
     function goTo(id) {
         if (id > 0) Hyprland.dispatch(`hl.dsp.focus({ workspace = ${id} })`);
     }
@@ -49,20 +45,10 @@ Row {
 
             anchors.verticalCenter: parent.verticalCenter
             text: modelData
-            color: active ? Theme.accent : numMouse.containsMouse ? Theme.fgBright : Theme.muted
+            color: active ? Theme.accent : Theme.muted
             font.pixelSize: active ? Theme.notchFont : Theme.notchFontSmall
 
             Behavior on color { ColorAnimation { duration: 150 } }
-
-            MouseArea {
-                id: numMouse
-                anchors.fill: parent
-                anchors.margins: -4
-                hoverEnabled: true
-                cursorShape: num.active ? Qt.ArrowCursor : Qt.PointingHandCursor
-                onClicked: root.goTo(num.modelData)
-                onContainsMouseChanged: root.hoverCount += containsMouse ? 1 : -1
-            }
         }
     }
 

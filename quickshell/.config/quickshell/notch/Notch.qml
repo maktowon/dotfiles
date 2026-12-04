@@ -255,15 +255,15 @@ PanelWindow {
             width: parent.width
             height: Theme.notchHeight
 
-            // Zone tracking. Declared before the dots so their click areas stay
-            // on top; hovering a dot reports the media zone through Workspaces.
+            // Zone tracking: which header section (time / workspaces / date) is
+            // under the pointer.
             MouseArea {
                 anchors.fill: parent
                 hoverEnabled: true
                 acceptedButtons: Qt.NoButton
                 onEntered: win.hoverZone = win.zoneAt(mouseX)
                 onPositionChanged: mouse => win.hoverZone = win.zoneAt(mouse.x)
-                onExited: if (!dots.hovered) win.hoverZone = ""
+                onExited: win.hoverZone = ""
             }
 
             SystemClock {
@@ -287,7 +287,6 @@ PanelWindow {
                 // centered in the gap between time and date, which differ in width
                 x: Math.round((timeText.x + timeText.width + dateText.x - width) / 2)
                 anchors.verticalCenter: parent.verticalCenter
-                onHoveredChanged: win.hoverZone = hovered ? "media" : ""
             }
 
             NText {
