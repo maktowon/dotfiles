@@ -57,6 +57,10 @@ end
 hl.bind(mainMod .. " + M",         hl.dsp.workspace.toggle_special("music"))
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.window.move({ workspace = "special:music", follow = false }))
 
+-- chat scratchpad (Discord is sent there by a window rule)
+hl.bind(mainMod .. " + D",         hl.dsp.workspace.toggle_special("chat"))
+hl.bind(mainMod .. " + SHIFT + D", hl.dsp.window.move({ workspace = "special:chat", follow = false }))
+
 -- screenshots (select area): Print copies to clipboard, Shift+Print saves to ~/screenshots
 hl.bind("Print",         hl.dsp.exec_cmd("grim -g \"$(slurp)\" - | wl-copy --type image/png"))
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("mkdir -p ~/screenshots && grim -g \"$(slurp)\" ~/screenshots/$(date +%Y-%m-%d_%H-%M-%S).png"))

@@ -30,3 +30,11 @@ hl.window_rule({
 
     workspace = "special:music silent",
 })
+
+hl.window_rule({
+    -- Discord lives on its own scratchpad workspace, toggled with ALT + D
+    name  = "discord-chat-scratchpad",
+    match = { class = "^([Dd]iscord)$" },
+
+    workspace = "special:chat silent",
+})
