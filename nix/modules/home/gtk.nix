@@ -9,8 +9,13 @@
       name = "Nordic";
       package = pkgs.nordic;
     };
+
+    cursorTheme = {
+      name = "Nordic-cursors";
+      package = pkgs.nordic;
+      size = 24;
+    };
   };
 
-  # Hyprland is not an XDG desktop, so nothing else sets this for us.
   dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
 }
