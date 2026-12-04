@@ -1,3 +1,4 @@
+import Quickshell
 import Quickshell.Services.Mpris
 import Quickshell.Services.Pipewire
 import Quickshell.Widgets
@@ -15,6 +16,19 @@ Column {
 
     // Stats row is hidden until the chevron is clicked (kept until the shell restarts)
     property bool showStats: false
+
+    // Open apps that can play sound (see AudioApps), listed under the output
+    // slider once its chevron is clicked
+    readonly property var appStreams: AudioApps.apps
+    property bool showApps: false
+    // Only look up idle apps (pw-dump) while this panel is on screen
+    Binding {
+        target: AudioApps
+        property: "watching"
+        value: root.visible
+    }
+    // Room kept free at the right of the audio rows for the chevron
+    readonly property real chevronWidth: 28
 
     spacing: 14
     topPadding: Theme.panelTopGap
@@ -160,17 +174,109 @@ Column {
         }
     }
 
-    AudioRow {
-        id: sinkRow
+    // Output volume, with a chevron at the end that opens the per-app sliders.
+    // Kept in one block with the app list (no spacing of its own) so the
+    // panel's 14px gap never pops in or out at the start / end of the fold
+    Column {
         width: parent.width
-        node: Pipewire.defaultAudioSink
-        icon: Icons.volumeHigh
-        mutedIcon: Icons.volumeOff
-        color: Theme.volume
+        spacing: 0
+
+        Item {
+            width: parent.width
+            height: sinkRow.height
+
+            AudioRow {
+                id: sinkRow
+                width: parent.width - root.chevronWidth
+                node: Pipewire.defaultAudioSink
+                icon: Icons.volumeHigh
+                mutedIcon: Icons.volumeOff
+                color: Theme.volume
+            }
+
+            IconButton {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: root.chevronWidth
+                visible: root.appStreams.length > 0
+                text: Icons.chevronRight
+                rotation: root.showApps ? 90 : 0
+                baseColor: root.showApps ? Theme.nord8 : Theme.nord10
+                hoverColor: Theme.nord8
+                font.pixelSize: Theme.notchIcon
+                onClicked: root.showApps = !root.showApps
+                Behavior on rotation { NumberAnimation { duration: Theme.animDuration; easing.type: Easing.OutQuint } }
+            }
+        }
+
+        // Per-app volume, one slider per app playing audio; grows open under the
+        // output row (the notch follows this panel's height). The gap above the
+        // list is part of the folding height, so it shrinks along with it
+        Item {
+            readonly property bool open: root.showApps && root.appStreams.length > 0
+
+            width: parent.width
+            height: open ? apps.implicitHeight + root.spacing : 0
+            visible: height > 0
+            clip: true
+
+            Behavior on height { NumberAnimation { duration: Theme.animDuration; easing.type: Easing.OutQuint } }
+
+            Column {
+                id: apps
+                y: root.spacing
+                width: parent.width
+                spacing: 8
+                opacity: parent.open ? 1 : 0
+                Behavior on opacity { NumberAnimation { duration: 200 } }
+
+                // Rows are keyed by a stable id (ScriptModel keeps the delegates
+                // whose id is unchanged), so a volume change on an idle app
+                // doesn't rebuild the row under the mouse mid-drag / scroll
+                Repeater {
+                    model: ScriptModel {
+                        values: root.appStreams.map(a => a.uid)
+                    }
+
+                    Column {
+                        required property string modelData
+                        // Current entry for this row (refreshed as the list updates)
+                        readonly property var app: root.appStreams.find(a => a.uid === modelData) ?? ({ name: "", node: null, volume: 0, muted: false })
+
+                        width: parent.width
+                        spacing: 0
+
+                        NText {
+                            x: appRow.sliderX
+                            width: appRow.sliderWidth
+                            elide: Text.ElideRight
+                            text: app.name + (app.node ? "" : " · not playing")
+                            color: Theme.muted
+                            font.pixelSize: Theme.notchFontSmall
+                        }
+
+                        AudioRow {
+                            id: appRow
+                            width: parent.width - root.chevronWidth
+                            node: app.node
+                            offline: !app.node
+                            dimmed: !app.node
+                            volume: app.node ? (app.node.audio?.volume ?? 0) : app.volume
+                            muted: app.node ? (app.node.audio?.muted ?? true) : app.muted
+                            onEdited: v => AudioApps.setVolume(app.key, v)
+                            onMuteClicked: AudioApps.toggleMute(app.key, app.muted)
+                            icon: Icons.volumeMedium
+                            mutedIcon: Icons.volumeOff
+                            color: Theme.nord7
+                        }
+                    }
+                }
+            }
+        }
     }
 
     AudioRow {
-        width: parent.width
+        width: parent.width - root.chevronWidth
         node: Pipewire.defaultAudioSource
         icon: Icons.mic
         mutedIcon: Icons.micOff

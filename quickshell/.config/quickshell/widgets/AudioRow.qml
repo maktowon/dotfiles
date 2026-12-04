@@ -28,10 +28,18 @@ Row {
         text: "100%"
     }
 
-    readonly property bool muted: node?.audio?.muted ?? true
-    readonly property real volume: node?.audio?.volume ?? 0
+    // Without a node (an app that isn't playing) the caller sets these and
+    // handles edited / muteClicked itself
+    property bool muted: node?.audio?.muted ?? true
+    property real volume: node?.audio?.volume ?? 0
+    property bool offline: false
+    property bool dimmed: false
+
+    signal edited(real v)
+    signal muteClicked()
 
     spacing: 12
+    opacity: dimmed ? 0.55 : 1
 
     // Node properties are only live while the node is bound
     PwObjectTracker {
@@ -45,7 +53,10 @@ Row {
         baseColor: root.muted ? Theme.muted : root.color
         hoverColor: root.muted ? root.color : Theme.error
         font.pixelSize: root.iconSize
-        onClicked: if (root.node) root.node.audio.muted = !root.muted
+        onClicked: {
+            if (root.node) root.node.audio.muted = !root.muted;
+            else root.muteClicked();
+        }
     }
 
     Slider {
@@ -54,7 +65,7 @@ Row {
         value: root.volume
         fillColor: root.muted ? Theme.muted : root.color
         onMoved: v => {
-            if (!root.node) return;
+            if (!root.node) return root.edited(v);
             root.node.audio.muted = false;
             root.node.audio.volume = v;
         }
@@ -64,7 +75,7 @@ Row {
         anchors.verticalCenter: parent.verticalCenter
         width: root.textWidth
         horizontalAlignment: Text.AlignLeft
-        text: root.node ? `${Math.round(root.volume * 100)}%` : "—"
+        text: root.node || root.offline ? `${Math.round(root.volume * 100)}%` : "—"
         color: root.muted ? Theme.muted : Theme.fg
         font.pixelSize: root.textSize
     }
