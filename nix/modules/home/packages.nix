@@ -55,6 +55,14 @@
 
     xdg-utils
 
+    firefoxpwa # `firefoxpwa` CLI for PWAsForFirefox (native host is in desktop.nix)
+
+    # --- media ---
+    cider-2 # Apple Music (paid, unfree)
+
+    # --- chat ---
+    discord
+
     # ai dev
     claude-code
     herdr

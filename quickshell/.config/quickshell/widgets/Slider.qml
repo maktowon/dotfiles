@@ -7,6 +7,7 @@ Item {
 
     property real value: 0
     property color fillColor: Theme.accent
+    property bool interactive: true
 
     signal moved(real value)
 
@@ -14,36 +15,45 @@ Item {
         root.moved(Math.max(0, Math.min(1, v)));
     }
 
-    implicitWidth: 180
-    implicitHeight: 18
+    implicitWidth: 240
+    implicitHeight: 16
 
     Rectangle {
-        id: track
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width
-        height: 6
+        height: 4
         radius: height / 2
         color: Theme.surfaceHover
 
         Rectangle {
-            width: parent.width * Math.min(1, root.value)
+            width: parent.width * Math.max(0, Math.min(1, root.value))
             height: parent.height
             radius: parent.radius
             color: root.fillColor
+
+            Behavior on color { ColorAnimation { duration: 150 } }
         }
     }
 
     Rectangle {
-        x: (root.width - width) * Math.min(1, root.value)
+        visible: root.interactive
+        x: (root.width - width) * Math.max(0, Math.min(1, root.value))
         anchors.verticalCenter: parent.verticalCenter
-        width: 14
-        height: 14
+        width: mouse.containsMouse || mouse.pressed ? 12 : 8
+        height: width
         radius: width / 2
         color: Theme.fgBright
+
+        Behavior on width { NumberAnimation { duration: 120 } }
     }
 
     MouseArea {
+        id: mouse
+        enabled: root.interactive
         anchors.fill: parent
+        anchors.topMargin: -4
+        anchors.bottomMargin: -4
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onPressed: mouse => root.emit(mouse.x / width)
         onPositionChanged: mouse => { if (pressed) root.emit(mouse.x / width); }

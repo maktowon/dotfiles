@@ -65,4 +65,18 @@ Singleton {
     readonly property int pillPadding: 12
     readonly property int pillRadius: barHeight / 2
     readonly property int spacing: 12
+
+    // Notch
+    readonly property color notchBg: "#1d2129" // darker than nord0 so it reads against the wallpaper
+    readonly property int notchWidth: 240   // collapsed size, never changes
+    readonly property int notchHeight: 32
+    readonly property int notchRadius: 18   // collapsed it is a full pill (height / 2)
+    readonly property int notchMargin: 6    // gap between the pill and the top screen edge
+    readonly property int notchFont: 18      // all notch text: header, panels, OSD
+    readonly property int notchFontSmall: 16 // secondary text (labels, bodies, dimmed workspaces)
+    readonly property int notchIcon: 20      // every glyph icon in the notch
+    readonly property int notchIconLarge: 32 // media controls: previous, next, play on the cover
+    readonly property int panelPadding: 18
+    readonly property int panelTopGap: 12   // header to panel content, same as the timer digits whitespace
+    readonly property int animDuration: 380
 }

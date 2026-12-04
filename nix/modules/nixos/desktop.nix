@@ -40,7 +40,11 @@
   # gsettings, which autostart.lua uses to point GTK apps at the Nordic theme.
   programs.dconf.enable = true;
 
-  programs.firefox.enable = true;
+  programs.firefox = {
+    enable = true;
+    # PWAsForFirefox: lets the extension install sites as standalone app windows
+    nativeMessagingHosts.packages = [ pkgs.firefoxpwa ];
+  };
 
   # The stowed .zshrc runs compinit; don't pay for it twice.
   programs.zsh.enableGlobalCompInit = false;

@@ -22,3 +22,11 @@ hl.window_rule({
 
     no_focus = true,
 })
+
+hl.window_rule({
+    -- Cider lives on its own scratchpad workspace, toggled with ALT + M
+    name  = "cider-music-scratchpad",
+    match = { class = "^(cider)$" },
+
+    workspace = "special:music silent",
+})

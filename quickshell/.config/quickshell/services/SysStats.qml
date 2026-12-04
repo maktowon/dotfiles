@@ -1,20 +1,32 @@
-import Quickshell.Io
-import QtQuick
-import qs
-import qs.bar
+pragma Singleton
 
-// CPU and RAM usage from /proc, sampled every 2s
-Row {
+import Quickshell
+import Quickshell.Io
+import Quickshell.Services.UPower
+import QtQuick
+
+// CPU / RAM / CPU temperature / battery, sampled every 2s
+Singleton {
     id: root
 
     property int cpu: 0
     property int mem: 0
+    property int temp: 0
+    property string tempPath: ""
     property var lastCpu: null
 
-    spacing: Theme.spacing
+    readonly property var battery: UPower.displayDevice
+    readonly property bool hasBattery: battery?.isLaptopBattery ?? false
+    readonly property int batteryPercent: Math.round((battery?.percentage ?? 0) * 100)
+    readonly property bool charging: battery?.state === UPowerDeviceState.Charging
 
-    function usageColor(p) {
-        return p >= 90 ? Theme.error : p >= 70 ? Theme.warning : Theme.fg;
+    // Find the CPU package sensor once (Intel coretemp or AMD k10temp/zenpower)
+    Process {
+        running: true
+        command: ["sh", "-c", "for h in /sys/class/hwmon/hwmon*; do case $(cat $h/name) in coretemp|k10temp|zenpower) echo $h/temp1_input; exit;; esac; done"]
+        stdout: StdioCollector {
+            onStreamFinished: root.tempPath = text.trim()
+        }
     }
 
     FileView {
@@ -42,6 +54,12 @@ Row {
         }
     }
 
+    FileView {
+        id: tempFile
+        path: root.tempPath
+        onLoaded: root.temp = Math.round(Number(text()) / 1000)
+    }
+
     Timer {
         interval: 2000
         running: true
@@ -50,20 +68,7 @@ Row {
         onTriggered: {
             stat.reload();
             meminfo.reload();
+            if (root.tempPath !== "") tempFile.reload();
         }
-    }
-
-    IconLabel {
-        icon: Icons.memory
-        iconColor: Theme.mem
-        text: `${root.mem}%`
-        textColor: root.usageColor(root.mem)
-    }
-
-    IconLabel {
-        icon: Icons.cpu
-        iconColor: Theme.cpu
-        text: `${root.cpu}%`
-        textColor: root.usageColor(root.cpu)
     }
 }
